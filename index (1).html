@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ExportConnect · International Buyer Management</title>
+<meta name="claude:search" content="ExportConnect is a buyer management dashboard for beginner international exporters. It shows buyer statistics, a searchable buyer database, manual buyer entry, email validation status, outreach tracking and CSV-style export. Sample buyers are fictional. Looks like a clean, light, data-focused business tool with a dark navy sidebar.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f6f3; --card:#ffffff; --ink:#1b2a2a; --muted:#5d6b68; --line:#d9e0dc;
+  --nav:#0f3d3e; --nav-ink:#e3efec; --signal:#c8891a; --ok:#2e7d5b; --bad:#b03a2e; --wait:#8a6d1f;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1620; --card:#172332; --ink:#e8eef5; --muted:#9aa8b8; --line:#2a3a4d;
+    --nav:#0a1119; --nav-ink:#cdd8e4; --signal:#ef7a4f; --ok:#5bbf91; --bad:#e07a7a; --wait:#d9b95c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0e1620; --card:#172332; --ink:#e8eef5; --muted:#9aa8b8; --line:#2a3a4d;
+  --nav:#0a1119; --nav-ink:#cdd8e4; --signal:#ef7a4f; --ok:#5bbf91; --bad:#e07a7a; --wait:#d9b95c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 var(--sans);padding-top:env(safe-area-inset-top,0px)}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+aside{background:var(--nav);color:var(--nav-ink);padding:28px 18px;display:flex;flex-direction:column;gap:28px}
+.brand{font:600 22px/1.1 var(--serif);letter-spacing:.2px}
+.brand span{display:block;font:400 13px var(--sans);opacity:.7;margin-top:4px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:6px;cursor:pointer;color:var(--nav-ink);opacity:.75}
+nav button[aria-current="page"]{background:rgba(255,255,255,.08);opacity:1}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.note{font-size:12.5px;opacity:.65;margin-top:auto;line-height:1.45}
+main{padding:32px clamp(18px,4vw,48px) 60px;max-width:1180px;width:100%}
+h1{font:600 30px/1.15 var(--serif);margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 28px}
+.view{display:none}
+.view.on{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px}
+.stat{border-top:3px solid var(--signal)}
+.stat b{display:block;font:600 46px/1 var(--serif);margin-bottom:10px}
+.stat small{color:var(--muted)}
+.panel h2{font:600 18px var(--serif);margin:0 0 14px}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+@media (max-width:860px){.two{grid-template-columns:1fr}.app{grid-template-columns:1fr}aside{flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px 16px;gap:14px}nav{flex-direction:row;flex-wrap:wrap}.note{display:none}}
+.bar{display:grid;grid-template-columns:96px 1fr 28px;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.track{background:var(--paper);height:12px;border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--signal);border-radius:6px;transition:width .4s ease}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.toolbar input,.toolbar select,form select,form input{background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.toolbar input{flex:1;min-width:200px}
+.btn{background:var(--nav);color:#fff;border:0;border-radius:4px;padding:9px 16px;cursor:pointer;letter-spacing:.2px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--bad);color:#fff}
+.btn-sm{padding:5px 9px;font-size:13px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:0}
+small{color:var(--muted)}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12.5px;border:1px solid currentColor}
+.verified{color:var(--ok)} .invalid{color:var(--bad)} .pending{color:var(--wait)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
+form.add label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+form.add input,form.add select{width:100%}
+.log{list-style:none;padding:0;margin:0}
+.log li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log li:last-child{border-bottom:0}
+textarea{width:100%;min-height:200px;background:var(--paper);border:1px solid var(--line);border-radius:7px;padding:10px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.sim{font-size:13px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">ExportConnect<span>International buyer management</span></div>
+    <nav aria-label="Sections">
+      <button data-go="overview" aria-current="page">Overview</button>
+      <button data-go="buyers">Buyer database</button>
+      <button data-go="outreach">Outreach</button>
+      <button data-go="sources">Lead sources</button>
+      <button data-go="export">Export</button>
+    </nav>
+    <p class="note">Demo build. All buyers, emails and search results are fictional and saved only in this browser.</p>
+  </aside>
+
+  <main>
+    <section id="overview" class="view on">
+      <h1>Overview</h1>
+      <p class="lede">Target market: United States · Product: Singing bowls</p>
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b><small>Total buyers</small></div>
+        <div class="stat"><b id="sVerified">0</b><small>Verified emails</small></div>
+        <div class="stat"><b id="sSent">0</b><small>Emails sent</small></div>
+        <div class="stat"><b id="sReplied">0</b><small>Responses</small></div>
+      </div>
+      <div class="two">
+        <div class="panel">
+          <h2>Buyers by category</h2>
+          <div id="bars"></div>
+        </div>
+        <div class="panel">
+          <h2>Outreach status</h2>
+          <div id="statusBars"></div>
+          <div id="srcBars" style="margin-top:22px"></div>
+          <p class="sim">Find sample buyers adds fictional results to show how an authorized search would look.</p>
+          <button class="btn alt" data-action="discover">Find sample buyers</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="buyers" class="view">
+      <h1>Buyer database</h1>
+      <p class="lede">Search, filter, update and delete buyer records.</p>
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Search company, city, state or category" aria-label="Search buyers">
+        <select id="catFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+        <select id="emailFilter" aria-label="Filter by email status">
+          <option value="">Any email status</option><option value="verified">Verified</option><option value="invalid">Invalid</option><option value="pending">Pending</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Buyer</th><th>Category</th><th>Email</th><th>Outreach</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="noRows" class="empty" hidden>No buyers match these filters.</div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <h2>Add a buyer manually</h2>
+        <form class="add" id="addForm">
+          <label>Company<input name="company" required></label>
+          <label>Category<select name="category" class="cats"></select></label>
+          <label>City<input name="city"></label>
+          <label>State<input name="state"></label>
+          <label>Email<input name="email" type="email"></label>
+          <label>Source<select name="source" class="srcs"></select></label>
+          <label>Email status<select name="emailStatus"><option value="pending">Pending</option><option value="verified">Verified</option><option value="invalid">Invalid</option></select></label>
+          <p id="dupMsg" class="sim" style="grid-column:1/-1;margin:0"></p>
+          <button class="btn" type="submit">Add buyer</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="outreach" class="view">
+      <h1>Outreach</h1>
+      <p class="lede">Track who was contacted and who replied.</p>
+      <div class="two">
+        <div class="panel">
+          <h2>Buyers and status</h2>
+          <div id="outList"></div>
+        </div>
+        <div class="panel">
+          <h2>History</h2>
+          <ul class="log" id="history"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="sources" class="view">
+      <h1>Lead sources</h1>
+      <p class="lede">Where buyer leads come from and how each one is recorded here.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Channel</th><th>Best for</th><th>How it is recorded</th></tr></thead>
+        <tbody>
+          <tr><td>API export</td><td>Automated buyer search and data extraction</td><td>Source "API export"</td></tr>
+          <tr><td>Google (narrow search)</td><td>Local buyers, such as a specific state or city</td><td>Source "Google (narrow search)"</td></tr>
+          <tr><td>LinkedIn</td><td>Finding buyers by job title and product keywords</td><td>Source "LinkedIn"</td></tr>
+          <tr><td>ImportYeti</td><td>Finding US importers by product</td><td>Source "ImportYeti"</td></tr>
+          <tr><td>Thomasnet, Alibaba, IndiaMART</td><td>Supplier and trade portal listings</td><td>Source named after the portal</td></tr>
+          <tr><td>Trade directory</td><td>Trade show and exhibitor lists</td><td>Source "Trade directory"</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="export" class="view">
+      <h1>Export</h1>
+      <p class="lede">Copy all buyer records as CSV to paste into Excel or Google Sheets.</p>
+      <div class="panel">
+        <textarea id="csv" readonly aria-label="CSV output"></textarea>
+        <p class="sim"><button class="btn" data-action="copy">Copy CSV</button> <span id="copied"></span></p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+const KEY = "exportconnect-demo-v1";
+const CATS = ["Retailer","Importer","Wholesale","Wellness","Distributor"];
+const POOL = [
+  {company:"Pine & Ember Goods",category:"Retailer",city:"Seattle",state:"WA",email:"hello@pine-ember.example.com",emailStatus:"verified"},
+  {company:"Coastline Import Partners",category:"Importer",city:"Miami",state:"FL",email:"buy@coastline.example.com",emailStatus:"pending"},
+  {company:"Still Water Wellness",category:"Wellness",city:"Boulder",state:"CO",email:"orders@stillwater.example.com",emailStatus:"verified"}
+];
+const SEED = [
+  {company:"Lotus & Stone Wellness",category:"Wellness",city:"Austin",state:"TX",email:"studio@lotusstone.example.com",emailStatus:"verified",outreach:"replied"},
+  {company:"Harbor Home Goods",category:"Retailer",city:"Portland",state:"OR",email:"buyers@harborhome.example.com",emailStatus:"verified",outreach:"contacted"},
+  {company:"Meridian Import Co.",category:"Importer",city:"Newark",state:"NJ",email:"info@meridian.example.com",emailStatus:"verified",outreach:"contacted"},
+  {company:"Sunbelt Wholesale Supply",category:"Wholesale",city:"Phoenix",state:"AZ",email:"sales@sunbelt.example.com",emailStatus:"verified",outreach:"pending"},
+  {company:"Cedar Ridge Distributors",category:"Distributor",city:"Denver",state:"CO",email:"",emailStatus:"invalid",outreach:"pending"},
+  {company:"Bloom & Hearth Retail",category:"Retailer",city:"Nashville",state:"TN",email:"shop@bloomhearth.example.com",emailStatus:"pending",outreach:"pending"}
+];
+
+let state = load() || { buyers: SEED.map((b,i)=>({...b,id:"b"+i})), log: [] };
+let nextId = 100;
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function now(){ return new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"}); }
+const SOURCES = ["API export","Google (narrow search)","LinkedIn","ImportYeti","Thomasnet","Alibaba","IndiaMART","Trade directory","Manual"];
+// Simulated stand-in for Gemini classification: rule-based guess from the company name.
+function classify(name){ return /\b(inc|co|llc|ltd|corp|import|imports|wholesale|retail|distribut\w*|supply|partners|group)\b/i.test(name) ? "B2B" : "Individual"; }
+function note(text){ state.log.unshift({when:now(), text}); state.log = state.log.slice(0,50); }
+function bar(label, value, max){
+  const pct = max ? Math.round(value/max*100) : 0;
+  return `<div class="bar"><span>${esc(label)}</span><div class="track"><div class="fill" style="width:${pct}%"></div></div><span>${value}</span></div>`;
+}
+
+function renderStats(){
+  const b = state.buyers;
+  sTotal.textContent = b.length;
+  sVerified.textContent = b.filter(x=>x.emailStatus==="verified").length;
+  sSent.textContent = b.filter(x=>x.outreach!=="pending").length;
+  sReplied.textContent = b.filter(x=>x.outreach==="replied").length;
+  const counts = CATS.map(c=>[c,b.filter(x=>x.category===c).length]);
+  const max = Math.max(1,...counts.map(x=>x[1]));
+  bars.innerHTML = counts.map(([c,n])=>bar(c,n,max)).join("");
+  const st = ["pending","contacted","replied"].map(s=>[s,b.filter(x=>x.outreach===s).length]);
+  const smax = Math.max(1,...st.map(x=>x[1]));
+  statusBars.innerHTML = st.map(([s,n])=>bar(s[0].toUpperCase()+s.slice(1),n,smax)).join("");
+  const sc = SOURCES.map(s=>[s,b.filter(x=>(x.source||"Manual")===s).length]).filter(x=>x[1]);
+  const sm = Math.max(1,...sc.map(x=>x[1]));
+  srcBars.innerHTML = "<h2 style='font:600 18px var(--serif);margin:0 0 14px'>Leads by source</h2>" + (sc.map(([s,n])=>bar(s,n,sm)).join("") || `<p class="sim">No sources yet.</p>`);
+}
+
+function filtered(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const cat = catFilter.value, em = emailFilter.value;
+  return state.buyers.filter(b =>
+    (!q || [b.company,b.city,b.state,b.category].join(" ").toLowerCase().includes(q)) &&
+    (!cat || b.category===cat) && (!em || b.emailStatus===em));
+}
+
+function renderTable(){
+  const list = filtered();
+  noRows.hidden = list.length>0;
+  rows.innerHTML = list.map(b => `
+    <tr>
+      <td><strong>${esc(b.company)}</strong><br><small>${esc(b.city)}${b.state?", "+esc(b.state):""}${b.email?" · "+esc(b.email):""}</small></td>
+      <td>${esc(b.category)}<br><small>${esc(b.type||"B2B")} · ${esc(b.source||"Manual")}</small></td>
+      <td><span class="tag ${esc(b.emailStatus)}">${esc(b.emailStatus)}</span></td>
+      <td>
+        <select data-id="${b.id}" data-field="outreach" aria-label="Outreach status for ${esc(b.company)}">
+          ${["pending","contacted","replied"].map(s=>`<option value="${s}" ${b.outreach===s?"selected":""}>${s}</option>`).join("")}
+        </select>
+      </td>
+      <td><button class="btn alt btn-sm" data-action="delete" data-id="${b.id}">Delete</button></td>
+    </tr>`).join("");
+}
+
+function renderOutreach(){
+  outList.innerHTML = state.buyers.length ? state.buyers.map(b=>`
+    <div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)">
+      <span>${esc(b.company)}<br><small>${esc(b.category)}</small></span>
+      <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+        <span class="tag ${b.outreach==="replied"?"verified":b.outreach==="contacted"?"pending":""}">${esc(b.outreach)}</span>
+        ${b.outreach==="pending"?`<button class="btn alt btn-sm" data-action="contact" data-id="${b.id}">Mark contacted</button>`:""}
+        ${b.outreach==="contacted"?`<button class="btn alt btn-sm" data-action="reply" data-id="${b.id}">Mark replied</button>`:""}
+      </span>
+    </div>`).join("") : `<div class="empty">No buyers yet. Add one in the database.</div>`;
+  history.innerHTML = state.log.length ? state.log.map(l=>`<li><small>${esc(l.when)}</small><br>${esc(l.text)}</li>`).join("") : `<li class="empty">Contact history appears here.</li>`;
+}
+
+function toCSV(){
+  const head = ["Company","Category","City","State","Email","Email status","Outreach"];
+  const lines = state.buyers.map(b=>[b.company,b.category,b.city,b.state,b.email,b.emailStatus,b.outreach]
+    .map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","));
+  return [head.join(","), ...lines].join("\n");
+}
+
+function renderAll(){
+  renderStats(); renderTable(); renderOutreach();
+  csv.value = toCSV();
+  save();
+}
+
+function show(id){
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id===id));
+  document.querySelectorAll("nav button").forEach(b=>b.toggleAttribute("aria-current", b.dataset.go===id));
+  document.querySelectorAll("nav button").forEach(b=>{ if(b.dataset.go===id) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.go)));
+["q","catFilter","emailFilter"].forEach(id=>document.getElementById(id).addEventListener("input",renderTable));
+document.querySelector("select.cats") && (document.querySelector("select.cats").innerHTML = CATS.map(c=>`<option>${c}</option>`).join(""));
+catFilter.insertAdjacentHTML("beforeend", CATS.map(c=>`<option>${c}</option>`).join(""));
+document.querySelector("select.srcs").innerHTML = SOURCES.map(s=>`<option>${s}</option>`).join("");
+
+rows.addEventListener("change", e=>{
+  const s = e.target.closest("select[data-field]"); if(!s) return;
+  const b = state.buyers.find(x=>x.id===s.dataset.id); if(!b) return;
+  b.outreach = s.value; note(`${b.company}: status set to ${s.value}`); renderAll();
+});
+
+document.addEventListener("click", e=>{
+  const btn = e.target.closest("[data-action]"); if(!btn) return;
+  const act = btn.dataset.action;
+  if(act==="copy"){
+    navigator.clipboard?.writeText(csv.value).then(()=>copied.textContent="Copied.").catch(()=>copied.textContent="Select the text and copy it manually.");
+    return;
+  }
+  if(act==="discover"){
+    const used = new Set(state.buyers.map(b=>b.company));
+    const fresh = POOL.filter(p=>!used.has(p.company)).slice(0,2);
+    if(!fresh.length){ return; }
+    fresh.forEach(p=>state.buyers.push({...p,id:"n"+(nextId++),outreach:"pending",type:classify(p.company),source:"API export"}));
+    note(`Simulated search added ${fresh.length} buyer(s)`); renderAll(); return;
+  }
+  const b = state.buyers.find(x=>x.id===btn.dataset.id);
+  if(act==="contact" && b){ b.outreach="contacted"; note(`Contacted ${b.company}`); renderAll(); }
+  if(act==="reply" && b){ b.outreach="replied"; note(`${b.company} replied`); renderAll(); }
+  if(act==="delete" && b){
+    if(btn.dataset.armed){ state.buyers = state.buyers.filter(x=>x!==b); note(`Deleted ${b.company}`); renderAll(); }
+    else { btn.dataset.armed="1"; btn.textContent="Confirm delete"; btn.classList.add("warn"); }
+  }
+});
+
+addForm.addEventListener("submit", e=>{
+  e.preventDefault();
+  const f = new FormData(addForm);
+  const rec = Object.fromEntries(f.entries());
+  rec.company = rec.company.trim(); if(!rec.company) return;
+  const dup = state.buyers.some(b=>b.company.toLowerCase()===rec.company.toLowerCase() || (rec.email && b.email && b.email.toLowerCase()===rec.email.toLowerCase()));
+  if(dup){ dupMsg.textContent = "This company or email is already in the database. Skipped to prevent duplicates."; return; }
+  dupMsg.textContent = "";
+  rec.type = classify(rec.company);
+  rec.source = rec.source || "Manual";
+  state.buyers.push({...rec, id:"m"+(nextId++), outreach:"pending"});
+  note(`Added ${rec.company}`); addForm.reset(); renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
